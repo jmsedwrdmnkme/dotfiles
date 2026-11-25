@@ -21,3 +21,10 @@ else
     END { print mode }')
   xrandr --output "$intern" --primary --auto --output "$extern" --right-of "$intern" --mode "$mode"
 fi
+
+# amdgpu's TearFree "auto" stays off without rotation/scaling, so force it on to
+# stop video tearing (no compositor). Separate calls so a driver lacking the
+# property can't break the layout change above.
+for out in $intern $extern; do
+  xrandr --output "$out" --set TearFree on 2>/dev/null
+done
