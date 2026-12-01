@@ -14,13 +14,11 @@ pieces.hash.on_completion.set = yes
 directory.default.set = ~/Downloads
 session.path.set = ~/.local/share/rtorrent
 
-schedule2 = watch_directory,5,5,load.start=~/Downloads/*.torrent
-schedule2 = untied_directory,5,5,stop_untied=
-schedule2 = tied_directory,5,5,start_tied=
+schedule = watch_directory,5,5,load.start=~/Downloads/*.torrent
 
-schedule2 = low_diskspace,5,60,((close_low_diskspace,100M))
+schedule = low_diskspace,5,60,((close_low_diskspace,100M))
 
-network.port_range.set = 49164-49164
+network.listen.port.range.set = 49164-49164
 
 protocol.encryption.set = allow_incoming,try_outgoing,enable_retry
 
