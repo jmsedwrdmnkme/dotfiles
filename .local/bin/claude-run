@@ -2,4 +2,4 @@
 
 cd "$HOME/Downloads" || exit
 
-exec claude "$@"
+HOME="$XDG_DATA_HOME/claude" exec claude "$@"

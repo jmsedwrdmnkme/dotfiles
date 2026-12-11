@@ -7,7 +7,7 @@ dir="${XDG_RUNTIME_DIR:-/run/user/$uid}"
 
 # Ensures the volume/microphone doesn't notify on (dis)connect of device.
 quiet() {
-  touch "$dir/status-mic-refresh" "$dir/status-volume-refresh"
+  touch "$dir/status-audio-mic-refresh" "$dir/status-audio-volume-refresh"
 }
 
 # Show status-bluetooth's right-click notification (connected devices).
