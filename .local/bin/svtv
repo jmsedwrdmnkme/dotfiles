@@ -1,0 +1,59 @@
+#!/bin/sh
+# svtv - pick a Swedish learning video source with dmenu and play it in mpv
+# Sources: video resources from "Learn Swedish Resources.xlsx" (Refold Swedish sheet)
+# Format: title<TAB>difficulty<TAB>url
+
+channels='Svenska för alla	Super Beginner	https://www.youtube.com/@svenskaforalla-acrashcours4410/videos
+Nyheter på lätt svenska	Super Beginner	https://www.svtplay.se/nyheter-pa-latt-svenska
+Swedish Bedtime Stories	Super Beginner	https://www.youtube.com/results?search_query=godnattsagor+p%C3%A5+svenska
+Swedish Pronunciation	Beginner	https://www.youtube.com/playlist?list=PL5uGqWoFgvd1SBExRyHuuVxiLiU8u8-PN
+Swedish Grammar Overview	Beginner	https://www.youtube.com/playlist?list=PL-kA3rKkw2XWiDQp5sdBErUaH6FsJUyYT
+Beginner Swedish Series	Beginner	https://www.youtube.com/playlist?list=PL74Hum5OOsxwZSOLtMAN6l2HGcyfR7Buf
+Learn Easy Swedish	Beginner	https://www.youtube.com/playlist?list=PLbzLLNheZaOUEiYMjyAW0yaLbO6wueura
+Easy Swedish	Beginner	https://www.youtube.com/watch?v=avoKDIEyJ6M
+Svenska med Anastasia	Beginner	https://www.youtube.com/@SvenskamedAnastasia/videos
+Hej Sverige	Beginner	https://www.youtube.com/@HejSverige_UR/videos
+The Swedish Lad	Beginner	https://www.youtube.com/@TheSwedishLad/videos
+Pokémon: Indigo League	Beginner	https://www.youtube.com/playlist?list=PLRcHmntfmJ8CnSmj4C284-a1euH518aQa
+Cartoon Network Svenska	Beginner	https://www.youtube.com/playlist?list=PLo5oe4gAWJTuFl--2EYkwhAYuyznz4Z_c
+Uppdrag: Mat	Intermediate	https://www.youtube.com/channel/UCXAjub1yM01dqjgJRG1nvsQ/videos
+Linn Ahlborg	Intermediate	https://www.youtube.com/c/LinnAhlborgYoutubeee/videos
+Filip Dikmen	Intermediate	https://www.youtube.com/c/FilipDikmen/videos
+IJustWantToBeCool	Advanced	https://www.youtube.com/user/IJustWantToBeCool/videos
+Swedish Audiobooks	Any	https://www.youtube.com/results?search_query=Svenska+Ljudbok'
+
+notify() { dunstify -a svtv "$@" 2>/dev/null; }
+
+for cmd in dmenu mpv yt-dlp setsid; do
+  command -v "$cmd" >/dev/null || { notify -u critical "svtv" "Missing dependency: $cmd"; exit 1; }
+done
+
+choice=$(printf '%s\n' "$channels" | awk -F '\t' '{ print $1 " [" $2 "]" }' |
+  dmenu -i -l 18 -p 'Svenska:') || exit 0
+[ -n "$choice" ] || exit 0
+
+line=$(printf '%s\n' "$channels" | awk -F '\t' -v c="$choice" '($1 " [" $2 "]") == c { print; exit }')
+[ -n "$line" ] || { notify -u critical "svtv" "Unknown source: $choice"; exit 1; }
+title=$(printf '%s\n' "$line" | cut -f1)
+url=$(printf '%s\n' "$line" | cut -f3)
+
+# Prefer a Swedish audio track (e.g. dubbed Pokémon) and Swedish subtitles when available.
+set -- --msg-level=all=error --force-media-title="$title" \
+  --ytdl-format='bv*[height<=1080]+ba[language^=sv]/bv*[height<=1080]+ba/b' \
+  --slang=sv,swe,sv-SE
+
+notify "svtv" "Opening $title…"
+
+# Detach from the launching shell/terminal so mpv survives it closing.
+# The wrapper waits on mpv and raises a notification if playback fails.
+setsid -f sh -c '
+  title=$1; shift
+  err=$(mpv "$@" 2>&1 >/dev/null)
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    reason=$(printf "%s\n" "$err" | grep -v "^$" | tail -n 1)
+    dunstify -a svtv -u critical "svtv" \
+      "Failed to play $title (exit $status)${reason:+
+$reason}" 2>/dev/null
+  fi
+' svtv "$title" "$@" "$url" </dev/null >/dev/null 2>&1

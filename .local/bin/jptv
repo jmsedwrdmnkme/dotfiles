@@ -1,0 +1,43 @@
+#!/bin/sh
+# jptv - pick a Japanese TV channel with dmenu and play it in mpv
+
+channels='日本電視台	https://ntv5.mov3.co/hls/ntv.m3u8
+東京電視台	https://tvtokyo.mov3.co/hls/tvtokyo.m3u8
+朝日電視台	https://tvasahi.mov3.co/hls/tvasahi.m3u8
+富士電視台	https://fujitv4.mov3.co/hls/fujitv.m3u8
+Tokyo MX	https://ok.ru/videoembed/16817561345543
+TBS	https://tbs5.mov3.co/hls/tbs.m3u8
+NHK	https://nhk4.mov3.co/hls/nhk.m3u8'
+
+notify() { dunstify -a jptv "$@" 2>/dev/null; }
+
+for cmd in dmenu mpv setsid; do
+  command -v "$cmd" >/dev/null || { notify -u critical "jptv" "Missing dependency: $cmd"; exit 1; }
+done
+
+choice=$(printf '%s\n' "$channels" | cut -f1 | dmenu -i -l 7 -p 'Channel:') || exit 0
+[ -n "$choice" ] || exit 0
+
+url=$(printf '%s\n' "$channels" | awk -F '\t' -v c="$choice" '$1 == c { print $2; exit }')
+[ -n "$url" ] || { notify -u critical "jptv" "Unknown channel: $choice"; exit 1; }
+
+set -- --msg-level=all=error --force-media-title="$choice"
+case $url in
+  *.mov3.co/*) set -- "$@" --referrer='http://mov3.co/' ;;
+esac
+
+notify "jptv" "Opening $choice…"
+
+# Detach from the launching shell/terminal so mpv survives it closing.
+# The wrapper waits on mpv and raises a notification if playback fails.
+setsid -f sh -c '
+  title=$1; shift
+  err=$(mpv "$@" 2>&1 >/dev/null)
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    reason=$(printf "%s\n" "$err" | grep -v "^$" | tail -n 1)
+    dunstify -a jptv -u critical "jptv" \
+      "Failed to play $title (exit $status)${reason:+
+$reason}" 2>/dev/null
+  fi
+' jptv "$choice" "$@" "$url" </dev/null >/dev/null 2>&1
