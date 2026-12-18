@@ -16,23 +16,8 @@ case "$capacity" in
   [0-9]) status="" ;;
 esac
 
-time_left() {
-  bat=/sys/class/power_supply/BAT0
-  read -r state <"$bat/status"
-  read -r now <"$bat/energy_now"
-  read -r full <"$bat/energy_full"
-  read -r rate <"$bat/power_now"
-  [ "${rate:-0}" -gt 0 ] || { echo "$state"; return; }
-  case "$state" in
-    Discharging) mins=$((now * 60 / rate)); label="remaining" ;;
-    Charging) mins=$(((full - now) * 60 / rate)); label="until full" ;;
-    *) echo "$state"; return ;;
-  esac
-  printf '%dh %02dm %s\n' $((mins / 60)) $((mins % 60)) "$label"
-}
-
 case "$BLOCK_BUTTON" in
-  3) dunstify -h string:x-dunst-stack-tag:battery "$status Battery" "$capacity% · $(time_left)" ;;
+  3) dunstify -h string:x-dunst-stack-tag:battery "$status Battery" "$capacity%" ;;
   4) xbacklight -inc 5 && dunstify -h string:x-dunst-stack-tag:backlight "🖵 Backlight $(xbacklight -get)%" ;;
   5) xbacklight -dec 5 && dunstify -h string:x-dunst-stack-tag:backlight "🖵 Backlight $(xbacklight -get)%" ;;
 esac
