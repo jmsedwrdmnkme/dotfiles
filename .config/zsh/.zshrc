@@ -74,6 +74,7 @@ bindkey -s '^o' '^ulfcd\n'
 
 # gpg-agent holds the ssh key; pinentry prompts on this terminal
 export GPG_TTY=$TTY
+gpg-connect-agent updatestartuptty /bye >/dev/null
 ssh-preset
 
 # Nuke unneeded dbus session folder
