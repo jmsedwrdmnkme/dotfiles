@@ -2,4 +2,3 @@
 GH_TOKEN="$(pass show Github\ Token | head -n1)" || exit 1
 export GH_TOKEN
 exec /usr/bin/gh "$@"
-EOF

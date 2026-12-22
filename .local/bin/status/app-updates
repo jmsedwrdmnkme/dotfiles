@@ -1,11 +1,20 @@
 #!/bin/bash
 
-# Cached packages no longer installed (xbps-query exits 2 when not found)
+shopt -s nullglob
+
+# Cached packages no longer installed (with their signatures), plus any
+# signatures whose package is already gone. Cache files are
+# <pkgver>.<arch>.xbps; compared against the installed pkgvers in one pass.
 listRemovedCache() {
-  local x
+  local x b
   for x in /var/cache/xbps/*.xbps; do
-    xbps-query "$(xbps-uhelper binpkgver "$x")" >/dev/null 2>&1
-    (( $? == 2 )) && printf '%s\n%s.sig\n' "$x" "$x"
+    b=${x##*/}
+    printf '%s %s\n' "${b%.*.xbps}" "$x"
+  done | LC_ALL=C sort -k1,1 |
+    LC_ALL=C join -v1 - <(xbps-query -l | awk '{print $2}' | LC_ALL=C sort) |
+    awk '{ print $2; print $2 ".sig2" }'
+  for x in /var/cache/xbps/*.xbps.sig2; do
+    [[ -e ${x%.sig2} ]] || echo "$x"
   done
 }
 
