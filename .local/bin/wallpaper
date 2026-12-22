@@ -1,21 +1,22 @@
-#!/bin/bash
+#!/bin/sh
 
 dest="$HOME/Pictures/wallpapers/wallpaper.jpg"
 
 apply() {
-  feh --no-fehbg --bg-scale "$(<"$XDG_CACHE_HOME/wal/wal")"
+  feh --no-fehbg --bg-scale "$1"
 }
 
 fetch() {
-  wget --hsts-file="$XDG_CACHE_HOME/wget-hsts" "$@"
+  mkdir -p "${dest%/*}" &&
+    wget --hsts-file="${XDG_CACHE_HOME:-$HOME/.cache}/wget-hsts" "$@"
 }
 
 while getopts "l:ud:" arg; do
   case $arg in
-    l) wal -n -i "$OPTARG" && apply || echo "Cannot set wallpaper" ;;
-    u) fetch -q -O "$dest" "https://picsum.photos/3840/2560/" && apply || echo "Cannot fetch image from Picsum" ;;
-    d) fetch -O "$dest" "$OPTARG" && apply || echo "Cannot fetch image from URL" ;;
+    l) apply "$OPTARG" || echo "Cannot set wallpaper" ;;
+    u) fetch -q -O "$dest" "https://picsum.photos/3840/2560/" && apply "$dest" || echo "Cannot fetch image from Picsum" ;;
+    d) fetch -O "$dest" "$OPTARG" && apply "$dest" || echo "Cannot fetch image from URL" ;;
   esac
 done
 
-(( OPTIND == 1 )) && echo "Use with -l and path for local image, -u to fetch random image, -d download and use image from URL."
+[ "$OPTIND" -eq 1 ] && echo "Use with -l and path for local image, -u to fetch random image, -d download and use image from URL."

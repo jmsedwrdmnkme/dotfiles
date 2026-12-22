@@ -24,8 +24,9 @@ pass Password | sudo -Sv 2>/dev/null || { echo "sudo authentication failed" >&2;
 backup() {
   sudo borg create -v --stats "$repository::{hostname}-{now:%Y-%m-%d}" /home &&
     sudo borg prune -v --list "$repository" --glob-archives '{hostname}-*' --keep-daily=7 --keep-weekly=4 --keep-monthly=6 &&
+    sudo borg compact "$repository" &&
     echo "Backup completed" ||
-    echo 'No repo/drive detected or already backed up'
+    echo "Backup failed (see output above; today's archive may already exist)"
 }
 
 restore() {

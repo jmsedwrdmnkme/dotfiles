@@ -34,8 +34,9 @@ choice=$(printf '%s\n' "$channels" | awk -F '\t' '{ print $1 " [" $2 "]" }' |
 
 line=$(printf '%s\n' "$channels" | awk -F '\t' -v c="$choice" '($1 " [" $2 "]") == c { print; exit }')
 [ -n "$line" ] || { notify -u critical "svtv" "Unknown source: $choice"; exit 1; }
-title=$(printf '%s\n' "$line" | cut -f1)
-url=$(printf '%s\n' "$line" | cut -f3)
+tab='	'
+title=${line%%"$tab"*}
+url=${line##*"$tab"}
 
 # Prefer a Swedish audio track (e.g. dubbed Pokémon) and Swedish subtitles when available.
 set -- --msg-level=all=error --force-media-title="$title" \

@@ -66,8 +66,9 @@ draw() {
   img=$(cat "$CACHE/current" 2>/dev/null)
   if [ -s "$img" ]; then
     term_size
-    dims=$(magick identify -format '%w %h' "$img[0]" 2>/dev/null) || dims="1 1"
-    width=$(art_width "$height" $dims)
+    iw= ih=
+    read -r iw ih 2>/dev/null <"$img.dims"
+    width=$(art_width "$height" "${iw:-1}" "${ih:-1}")
     [ "$width" -gt "$art_cols" ] && width=$art_cols
     printf '{"action":"add","identifier":"ncmpcpp","x":%d,"y":0,"width":%d,"height":%d,"scaler":"fit_contain","path":"%s"}\n' \
       "$((cols - width))" "$width" "$height" "$img" >&3
@@ -85,6 +86,9 @@ update() {
     img="$CACHE/$(printf %s "$uri" | md5sum | cut -c1-32)"
     [ -s "$img" ] || mpc readpicture "$uri" >"$img" 2>/dev/null
     [ -s "$img" ] || mpc albumart "$uri" >"$img" 2>/dev/null
+    # Measure once per image; draw() reuses it on every resize
+    [ -s "$img" ] && [ ! -s "$img.dims" ] &&
+      magick identify -format '%w %h' "$img[0]" >"$img.dims" 2>/dev/null
   fi
   echo "$img" >"$CACHE/current"
   draw

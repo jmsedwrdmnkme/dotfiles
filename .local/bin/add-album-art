@@ -2,8 +2,10 @@
 
 [ -z "$1" ] && echo "usage: add-album-art IMAGE" >&2 && exit 1
 
-[ -n "$(find . -name '*.flac' -print -quit)" ] &&
+if [ -n "$(find . -name '*.flac' -print -quit)" ]; then
   find . -name '*.flac' \
     -exec metaflac --remove --block-type=PICTURE,PADDING --dont-use-padding {} + \
-    -exec metaflac --import-picture-from="$1" {} + ||
+    -exec metaflac --import-picture-from="$1" {} +
+else
   eyeD3 -r --add-image="$1":FRONT_COVER ./
+fi

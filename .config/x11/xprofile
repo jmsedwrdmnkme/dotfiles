@@ -11,7 +11,7 @@ xrdb "${XDG_CONFIG_HOME:-$HOME/.config}/x11/xresources" & xrdbpid=$!
   xset s off +dpms dpms 600 600 600
 } &
 
-feh --no-fehbg --bg-fill "$(cat "$HOME/.cache/wal/wal")" &
+feh --no-fehbg --bg-scale "$HOME/Pictures/wallpapers/wallpaper.jpg" &
 
 pipewire &
 dwmblocks &

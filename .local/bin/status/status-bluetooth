@@ -1,10 +1,10 @@
 #!/bin/sh
 
-[ "$(bluetoothctl info)" != "Missing device address argument" ] && icon="" || icon=""
+[ -n "$(timeout 1 bluetoothctl devices Connected 2>/dev/null)" ] && icon="" || icon=""
 
 case "$BLOCK_BUTTON" in
   1) setsid -f st -t float -g 126x42 -e app-bluetooth ;;
-  3) dunstify -h string:x-dunst-stack-tag:bluetooth " Bluetooth" "$(bluetoothctl devices Connected | cut -d ' ' -f3-)" ;;
+  3) dunstify -h string:x-dunst-stack-tag:bluetooth " Bluetooth" "$(timeout 1 bluetoothctl devices Connected | cut -d ' ' -f3-)" ;;
 esac
 
 echo $icon

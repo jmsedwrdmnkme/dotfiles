@@ -1,17 +1,23 @@
 #!/bin/sh
 
 cover="${TMPDIR:-/tmp}/mpd_cover.jpg"
+nl='
+'
 
 while :; do
   # Wait for a track change; retry while mpd is still starting at login.
   mpc idle player >/dev/null || { sleep 1; continue; }
-  uri=$(mpc current -f %file%)
+  # One query: file on the first line, notification text after it
+  info=$(mpc current -f "%file%\n[%title%\n][%artist%\n][%album% ][(%date%)]")
+  uri=${info%%"$nl"*}
   [ -n "$uri" ] || continue
+  body=${info#"$uri"}
+  body=${body#"$nl"}
 
   # Embedded art first, then cover.jpg/folder.jpg etc. in the album directory
   mpc readpicture "$uri" >"$cover" 2>/dev/null
   [ -s "$cover" ] || mpc albumart "$uri" >"$cover" 2>/dev/null
   [ -s "$cover" ] && icon=$cover || icon=
 
-  dunstify -r 1 -i "$icon" "$(mpc current -f "[%title%\n][%artist%\n][%album% ][(%date%)]")"
+  dunstify -r 1 -i "$icon" "$body"
 done
