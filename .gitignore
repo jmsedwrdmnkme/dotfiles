@@ -1,0 +1,4 @@
+# Machine-specific symlink to the installed Claude Code version
+/.local/bin/claude
+# Proprietary font, not redistributable; install from the msttcorefonts package instead
+/.local/share/fonts/Arial.TTF

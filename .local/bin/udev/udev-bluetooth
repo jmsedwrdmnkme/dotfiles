@@ -11,20 +11,15 @@ quiet() {
 }
 
 # Show status-bluetooth's right-click notification (connected devices).
-# udev runs this as root with no session bus, so borrow dunst's bus address
-# (the session bus lives at a random /tmp path) and drop to the bar's owner.
+# udev runs this (as the bar's owner, via runuser) with no session bus, so
+# borrow dunst's bus address (the session bus lives at a random /tmp path).
 notify() {
   if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
     DBUS_SESSION_BUS_ADDRESS=$(tr '\0' '\n' <"/proc/$(pgrep -xo dunst)/environ" 2>/dev/null |
       sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p')
   fi
   export DBUS_SESSION_BUS_ADDRESS BLOCK_BUTTON=3
-  block="$(dirname "$(readlink -f "$0")")/../status/status-bluetooth"
-  if [ "$(id -u)" -eq 0 ] && [ "$uid" -ne 0 ]; then
-    setpriv --reuid="$uid" --regid="$(id -g "$uid")" --init-groups "$block"
-  else
-    "$block"
-  fi >/dev/null 2>&1
+  "$(dirname "$(readlink -f "$0")")/../status/status-bluetooth" >/dev/null 2>&1
   unset BLOCK_BUTTON
 }
 

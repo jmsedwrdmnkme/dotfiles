@@ -1,0 +1,7 @@
+# Passwordless sudo for the exact commands run from dmenu/the status bar, where
+# there is no terminal to prompt in. Everything else prompts as normal.
+# Arguments are matched exactly; "" means "no arguments allowed".
+#
+# Install (as root):
+#   visudo -cf ~/.local/sudoers/james && install -m 0440 -o root -g root ~/.local/sudoers/james /etc/sudoers.d/james
+james ALL=(root) NOPASSWD: /usr/bin/reboot "", /usr/bin/shutdown -h now, /usr/bin/sv restart wpa_supplicant

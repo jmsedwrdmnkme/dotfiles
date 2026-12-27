@@ -1,1 +1,2 @@
-ACTION=="change", SUBSYSTEM=="drm", KERNEL=="card0", ENV{HOTPLUG}=="1", TEST=="/home/james/.local/bin/external-monitor", ENV{DISPLAY}=":0", ENV{XAUTHORITY}="/run/user/1000/Xauthority", RUN+="/home/james/.local/bin/external-monitor"
+# Runs as james (not root) because the script lives in a user-writable directory
+ACTION=="change", SUBSYSTEM=="drm", KERNEL=="card0", ENV{HOTPLUG}=="1", TEST=="/home/james/.local/bin/external-monitor", RUN+="/usr/bin/runuser -u james -- /usr/bin/env DISPLAY=:0 XAUTHORITY=/run/user/1000/Xauthority /home/james/.local/bin/external-monitor"

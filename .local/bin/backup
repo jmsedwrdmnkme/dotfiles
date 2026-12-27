@@ -16,8 +16,8 @@ case "$1" in
     ;;
 esac
 
-# Authenticate once; later sudo calls reuse the cached credentials
-pass Password | sudo -Sv 2>/dev/null || { echo "sudo authentication failed" >&2; sleep 10; exit 1; }
+# Authenticate once (prompts in this terminal); later sudo calls reuse the cached credentials
+sudo -v || { echo "sudo authentication failed" >&2; sleep 10; exit 1; }
 
 [ -d "$repository" ] || { echo "Creating drive mount directory" && sudo mkdir -p "$repository"; }
 

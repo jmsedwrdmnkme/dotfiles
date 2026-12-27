@@ -1,2 +1,3 @@
-ACTION=="add", SUBSYSTEM=="bluetooth", KERNEL=="hci0:*", RUN+="/home/james/.local/bin/udev/udev-bluetooth"
-ACTION=="remove", SUBSYSTEM=="bluetooth", KERNEL=="hci0:*", RUN+="/home/james/.local/bin/udev/udev-bluetooth"
+# Runs as james (not root) because the script lives in a user-writable directory
+ACTION=="add", SUBSYSTEM=="bluetooth", KERNEL=="hci0:*", RUN+="/usr/bin/runuser -u james -- /usr/bin/env XDG_RUNTIME_DIR=/run/user/1000 /home/james/.local/bin/udev/udev-bluetooth"
+ACTION=="remove", SUBSYSTEM=="bluetooth", KERNEL=="hci0:*", RUN+="/usr/bin/runuser -u james -- /usr/bin/env XDG_RUNTIME_DIR=/run/user/1000 /home/james/.local/bin/udev/udev-bluetooth"
