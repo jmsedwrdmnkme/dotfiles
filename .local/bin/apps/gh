@@ -1,4 +1,6 @@
 #!/bin/sh
-GH_TOKEN="$(pass show Github\ Token | head -n1)" || exit 1
+# Use the real HOME for gpg so pass reaches the normal gpg-agent, even when
+# run from inside Claude's isolated HOME (see ~/.local/bin/apps/claude)
+GH_TOKEN="$(HOME="${REAL_HOME:-$HOME}" pass show Github\ Token | head -n1)" || exit 1
 export GH_TOKEN
 exec /usr/bin/gh "$@"

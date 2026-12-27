@@ -3,6 +3,10 @@
 real_home=/home/james
 data_home="${XDG_DATA_HOME:-$real_home/.local/share}"
 
+# Programs started from inside Claude (e.g. `!` commands) inherit the isolated
+# HOME; REAL_HOME lets them reach the real keyring/config when they need it
+export REAL_HOME="$real_home"
+
 # Don't nest if we're already inside a wrapped claude
 case "$HOME" in
   "$data_home/claude") ;;
