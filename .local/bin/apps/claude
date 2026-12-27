@@ -1,0 +1,12 @@
+#!/bin/sh
+# Wrapper: run Claude Code with an isolated HOME
+real_home=/home/james
+data_home="${XDG_DATA_HOME:-$real_home/.local/share}"
+
+# Don't nest if we're already inside a wrapped claude
+case "$HOME" in
+  "$data_home/claude") ;;
+  *) export HOME="$data_home/claude" ;;
+esac
+
+exec "$real_home/.local/bin/claude" "$@"
