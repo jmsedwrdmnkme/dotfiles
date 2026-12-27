@@ -1,8 +1,9 @@
 #!/bin/sh
 
-# Only decrypt the password for actions that need sudo
+# reboot/shutdown are allowed without a password by ~/.local/sudoers/james;
+# -n fails instead of hanging on a prompt dmenu can't show
 sudo_run() {
-  pass Password | sudo -S -p '' "$@"
+  sudo -n "$@" || notify-send "power-menu" "sudo rule for '$*' missing, see ~/.local/sudoers/james"
 }
 
 choice=$(printf "lock\nlogout\nreboot\nshutdown" | dmenu -i -p "Do you want to:")

@@ -8,9 +8,13 @@ wifiicon="睊"
 
 case "$BLOCK_BUTTON" in
   1) setsid -f st -t float -g 126x42 -e app-internet ;;
-  2) pass Password | sudo -Sv 2>/dev/null && {
+  2) {
        dunstify -h string:x-dunst-stack-tag:internet "$wifiicon Network" "Disconnecting..."
-       sudo sv restart wpa_supplicant
+       # allowed without a password by ~/.local/sudoers/james
+       sudo -n sv restart wpa_supplicant || {
+         dunstify -u critical -h string:x-dunst-stack-tag:internet "$wifiicon Network" "sudo rule missing, see ~/.local/sudoers/james"
+         exit 1
+       }
        pkill -RTMIN+7 "${STATUSBAR:-dwmblocks}"
 
        # wait up to 30s for wpa_supplicant to reassociate

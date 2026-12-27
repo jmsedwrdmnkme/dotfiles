@@ -1,5 +1,5 @@
 #!/bin/sh
 
-pass Password | sudo -Sv 2>/dev/null &&
-  sudo nvim /etc/wpa_supplicant/wpa_supplicant-wlp1s0.conf &&
+# sudoedit edits a copy as you, so nvim and its plugins never run as root
+SUDO_EDITOR="${EDITOR:-nvim}" sudoedit /etc/wpa_supplicant/wpa_supplicant-wlp1s0.conf &&
   pkill -RTMIN+7 "${STATUSBAR:-dwmblocks}"
