@@ -25,7 +25,7 @@ export _JAVA_OPTIONS="-Djava.util.prefs.userRoot=$XDG_CONFIG_HOME/java"
 
 # Add ~/.local/bin and all its subdirectories to $PATH as well as pnpm (deduplicated)
 typeset -U path
-path=(~/.local/bin{,/**/*(N/)} "$PNPM_HOME/bin" $path)
+path=(~/.local/bin/app ~/.local/bin{,/**/*(N/)} "$PNPM_HOME/bin" $path)
 
 # Default programs:
 export EDITOR="nvim"
