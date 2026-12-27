@@ -1,5 +1,3 @@
-# Sourced by zsh login shells (~/.zprofile -> ~/.config/zsh/.zprofile)
-
 # ~/ Clean-up:
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
