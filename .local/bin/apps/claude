@@ -13,4 +13,7 @@ case "$HOME" in
   *) export HOME="$data_home/claude" ;;
 esac
 
+# Keep login and settings in one place, even when launched without the shell env
+export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$real_home/.config/claude}"
+
 exec "$real_home/.local/bin/claude" "$@"

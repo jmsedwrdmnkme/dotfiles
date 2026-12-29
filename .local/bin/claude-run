@@ -2,4 +2,7 @@
 
 cd "$HOME/Documents/Claude" || exit
 
+# Keep login and settings in one place, even when launched without the shell env
+export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.config/claude}"
+
 HOME="$XDG_DATA_HOME/claude" exec claude "$@"
