@@ -7,5 +7,5 @@ if [ -n "$(find . -name '*.flac' -print -quit)" ]; then
     -exec metaflac --remove --block-type=PICTURE,PADDING --dont-use-padding {} + \
     -exec metaflac --import-picture-from="$1" {} +
 else
-  eyeD3 -r --add-image="$1":FRONT_COVER ./
+  eyeD3 -r --to-v2.3 --add-image="$1":FRONT_COVER ./
 fi
