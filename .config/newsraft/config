@@ -5,4 +5,4 @@ notification-command ""
 
 open-in-browser-command pgrep -x "$BROWSER" >/dev/null && $BROWSER "%l" || setsid -f $BROWSER "%l" >/dev/null 2>&1
 
-bind m exec setsid mpv --terminal=no "%l" &
+bind m exec dunstify -h string:x-dunst-stack-tag:mpv "Video opening..." && setsid mpv --terminal=no "%l" &
