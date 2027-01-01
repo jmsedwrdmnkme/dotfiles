@@ -2,10 +2,30 @@
 
 [ -z "$1" ] && echo "usage: add-album-art IMAGE" >&2 && exit 1
 
+image=$1
+mime=$(file -Lb --mime-type -- "$image")
+
+# Players and metaflac only reliably handle JPEG/PNG; go by the file's contents,
+# as downloads are often WebP/AVIF with a .jpg extension. Do this before
+# touching any tags so that a bad image doesn't cost us the existing art.
+case $mime in
+  image/jpeg | image/png) ;;
+  *)
+    tmp=$(mktemp -d) || exit 1
+    trap 'rm -rf "$tmp"' EXIT
+    trap 'exit 1' HUP INT TERM
+    if ! magick "${image}[0]" -quality 95 "$tmp/cover.jpg"; then
+      echo "add-album-art: can't convert $image ($mime) to JPEG" >&2
+      exit 1
+    fi
+    image=$tmp/cover.jpg
+    ;;
+esac
+
 if [ -n "$(find . -name '*.flac' -print -quit)" ]; then
   find . -name '*.flac' \
     -exec metaflac --remove --block-type=PICTURE,PADDING --dont-use-padding {} + \
-    -exec metaflac --import-picture-from="$1" {} +
+    -exec metaflac --import-picture-from="$image" {} +
 else
-  eyeD3 -r --to-v2.3 --add-image="$1":FRONT_COVER ./
+  eyeD3 -r --to-v2.3 --add-image="$image":FRONT_COVER ./
 fi
